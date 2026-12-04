@@ -381,6 +381,15 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .acLink{background:none;border:0;color:#cdb8ff;font:600 14px Rubik,sans-serif;text-decoration:underline;min-height:32px;padding:0 8px}
 .acLink.danger{color:#ff9a8a}#acGo.danger{background:linear-gradient(#ff8a7a,#e0443a);color:#fff}
 .frSignIn{list-style:none;display:flex;justify-content:center;padding:10px 0}
+.news{position:relative;width:min(100%,330px);text-align:left;padding:10px 34px 10px 12px;border-radius:16px;background:linear-gradient(rgba(120,170,255,.18),rgba(120,170,255,.05));border:1px solid rgba(140,180,255,.5)}
+.news[hidden]{display:none}.news b{display:block;font:700 12px Rubik,sans-serif;letter-spacing:.04em;color:#a9c6ff;margin-bottom:3px}
+.news p{margin:0;font:500 14px/1.35 Rubik,sans-serif;color:var(--ink);white-space:pre-wrap;word-break:break-word}.news small{display:block;margin-top:4px;opacity:.65;font-size:11px}
+.news .nx{position:absolute;top:4px;right:4px;width:30px;height:30px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:var(--ink);font:600 16px Rubik,sans-serif;line-height:1}
+.pfFol{display:flex;gap:18px;justify-content:center;font:500 13px Rubik,sans-serif;opacity:.95;margin:2px 0 6px}.pfFol b{font-weight:700}
+.rvItem.pin{border:1px solid rgba(255,210,74,.65);background:linear-gradient(rgba(255,210,74,.10),rgba(255,210,74,.02))}
+.avOwn{display:inline-block;flex:none;border-radius:50%;overflow:hidden;vertical-align:middle;box-shadow:0 0 0 2px #ffd24a,0 0 12px rgba(255,200,60,.75);background:#2a1450}.avOwn img{display:block;width:100%;height:100%;object-fit:cover}
+.ownPicRow{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:4px 0 10px;border-bottom:1px solid var(--edge);margin-bottom:6px}.ownPicRow small{width:100%;text-align:center;color:#ffd24a;font:700 12px Rubik,sans-serif}
+.adPost{list-style:none;display:flex;flex-direction:column;gap:10px;padding:6px 0}.adPost textarea{width:100%;min-height:90px;padding:10px 12px;border-radius:12px;border:1px solid var(--edge);background:rgba(0,0,0,.35);color:var(--ink);font:500 15px Rubik,sans-serif;resize:vertical}
 .wCard{width:min(100%,330px);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:22px 18px;border-radius:22px;background:linear-gradient(160deg,rgba(80,50,160,.6),rgba(14,8,36,.95));border:1px solid rgba(200,170,255,.4);box-shadow:0 0 40px rgba(130,90,255,.35);animation:tpop .5s cubic-bezier(.2,1.5,.4,1)}
 .wCard h2{margin:0;font:400 24px/1.1 "Rubik Mono One",Rubik,sans-serif;background:linear-gradient(#fff4c8,#ffc93c 55%,#ff7a3d);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
 .wCard p{margin:0;opacity:.85}
@@ -761,7 +770,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
       </div>
       <div class="shop" id="friendsP" hidden>
         <div class="shopHead"><h2>Friends</h2><button class="pill" id="frClose" style="flex:none;padding:0 16px">Close</button></div>
-        <div class="tabs" role="tablist"><button class="tab" role="tab" data-fr="friends">Friends</button><button class="tab" role="tab" data-fr="requests">Requests <b class="frN" id="frN"></b></button><button class="tab" role="tab" data-fr="search">⌕ Search</button></div>
+        <div class="tabs" role="tablist"><button class="tab" role="tab" data-fr="friends">Friends</button><button class="tab" role="tab" data-fr="following">Following</button><button class="tab" role="tab" data-fr="requests">Requests <b class="frN" id="frN"></b></button><button class="tab" role="tab" data-fr="search">⌕ Search</button></div>
         <div class="frSearch" id="frSearchRow" hidden><input id="frIn" maxlength="14" placeholder="Search players by name" autocomplete="off" spellcheck="false" aria-label="Search players by name"></div>
         <p class="tip" id="frMsg"></p>
         <ol class="lbList" id="frList"></ol>
@@ -782,7 +791,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
           <button class="tab" role="tab" data-ad="reports">Reports</button>
           <button class="tab" role="tab" data-ad="players">Players</button>
           <button class="tab" role="tab" data-ad="bans">Banned</button>
-          <button class="tab" role="tab" data-ad="mods">Mods</button>
+          <button class="tab" role="tab" data-ad="mods">Mods</button><button class="tab" role="tab" data-ad="post">📌 Post</button>
         </div>
         <p class="tip" id="adMsg"></p>
         <ol class="lbList adList" id="adList"></ol>
@@ -821,6 +830,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
         <div class="rankBox" id="ovRank"></div>
         <div class="vault" id="vault"><div class="vIco"><svg viewBox="0 0 64 56" aria-hidden="true"><defs><linearGradient id="chW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c8783a"/><stop offset="1" stop-color="#6a3414"/></linearGradient><linearGradient id="chG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffd24a"/><stop offset="1" stop-color="#a8741a"/></linearGradient></defs><path d="M6 22C6 10 16 4 32 4S58 10 58 22Z" fill="url(#chW)" stroke="#3a1a06" stroke-width="2"/><rect x="6" y="22" width="52" height="30" rx="3" fill="url(#chW)" stroke="#3a1a06" stroke-width="2"/><path d="M6 22H58" stroke="#3a1a06" stroke-width="2"/><rect x="14" y="5" width="6" height="47" fill="url(#chG)"/><rect x="44" y="5" width="6" height="47" fill="url(#chG)"/><rect x="26" y="18" width="12" height="14" rx="2" fill="url(#chG)" stroke="#6a4206" stroke-width="1.5"/><circle cx="32" cy="24" r="2" fill="#3a1a06"/><path d="M32 24V28" stroke="#3a1a06" stroke-width="1.6"/></svg></div><div class="vTxt"><b>AFK mode</b><small>Stay on the AFK screen to earn 30 coins per hour</small></div><button class="vBtn" id="ovAfk">Go AFK</button></div>
         <div class="res" id="res" hidden></div>
+        <div class="news" id="newsCard" hidden></div>
         <button id="ovBtn">Play</button>
         <button class="pill" id="ovRematch" hidden>Rematch</button>
         <button class="pill chalBtn" id="ovChal" hidden>⚔ Challenge a friend</button>
@@ -1515,7 +1525,7 @@ function launch(){
 let lastScore=0;
 function hud(){$('score').textContent=score;$('lives').textContent=lives;$('lvl').textContent=level;
   if(score!==lastScore){const c=$('scoreChip');c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump');lastScore=score}}
-function showOv(t,txt,big,btn,leg,st){$('ovRematch').hidden=true;$('ovChal').hidden=true;$('ovReport').hidden=true;ovBig.className='big';ovTitle.textContent=t;ovText.textContent=txt;ovBig.textContent=big||'';ovBtn.textContent=btn;legend.hidden=!leg;ovStars.textContent=st||'';ov.hidden=false;$('res').hidden=true;renderRankUI();$('vault').hidden=!(state==='menu')}
+function showOv(t,txt,big,btn,leg,st){$('ovRematch').hidden=true;$('ovChal').hidden=true;$('ovReport').hidden=true;ovBig.className='big';ovTitle.textContent=t;ovText.textContent=txt;ovBig.textContent=big||'';ovBtn.textContent=btn;legend.hidden=!leg;ovStars.textContent=st||'';ov.hidden=false;$('res').hidden=true;renderRankUI();$('vault').hidden=!(state==='menu');try{renderNews()}catch(e){}}
 function hideOv(){ov.hidden=true}
 function burst(x,y,col,n=12,sp=180){if(reduce||(save.set&&save.set.low))n=Math.ceil(n/3);for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=60+Math.random()*sp;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.7,max:.7,col,sz:2+Math.random()*3})}}
 function popText(x,y,text,col='#fff7e6',big=false){pops.push({x,y,text,col,life:1,big})}
@@ -2108,7 +2118,7 @@ function renderAcct(){const m=acMode,signed=!!fbUser,sh=(id,on)=>{$(id).hidden=!
   const T={up:['Create account','A free account lets friends find you, add you and see your rank. Your password is never shown to anyone.','Create account'],
     in:['Sign in','Welcome back! Sign in to get your friends and rank on this device.','Sign in'],
     name:['Pick a username','This is how players find you. Letters, numbers and _ only (3 to 14). Every username is one of a kind.','Save username'],
-    me:['Your account','Signed in as '+(acctName||'(no username yet)')+(fbUser&&fbUser.email?' · '+fbUser.email:'')+' · Your ID: '+(fbUser?fbUser.uid:'')+(fbUser&&OWNER_UID&&fbUser.uid===OWNER_UID?' · You are the ADMIN 👑':' · Not admin')+' · Game version 6',''],
+    me:['Your account','Signed in as '+(acctName||'(no username yet)')+(fbUser&&fbUser.email?' · '+fbUser.email:'')+' · Your ID: '+(fbUser?fbUser.uid:'')+(fbUser&&OWNER_UID&&fbUser.uid===OWNER_UID?' · You are the ADMIN 👑':' · Not admin')+' · Game version 10',''],
     del:['Delete account?','This removes your username, friends, scores and reviews from the server for good. Type your password to confirm.','Delete forever']}[m];
   $('acTitle').textContent=T[0];$('acInfo').textContent=T[1];$('acGo').textContent=T[2];
   if((m==='up'||m==='name')&&!$('acName').value)$('acName').value=String(save.name||'').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g,'').slice(0,14)}
@@ -2428,6 +2438,10 @@ $('ovAfk').addEventListener('click',()=>{sfx.clink();startAfk()});
 const BAD=JSON.parse(atob('eyJzIjogWyJmdWNrIiwgImZ1ayIsICJmY2siLCAic2hpdCIsICJzaDF0IiwgImJpdGNoIiwgImJpYXRjaCIsICJjdW50IiwgIm5pZ2ciLCAibmlnZ2EiLCAibmlnYSIsICJmYWdnIiwgImZhZ2dvdCIsICJ3aG9yZSIsICJzbHV0IiwgImRpY2siLCAiY29jayIsICJwdXNzeSIsICJwZW5pcyIsICJ2YWdpbmEiLCAicG9ybiIsICJiYXN0YXJkIiwgImFzc2hvbGUiLCAiZGlsZG8iLCAicmV0YXJkIiwgInJhcGlzdCIsICJuYXppIiwgImhpdGxlciIsICJ0d2F0IiwgIndhbmsiLCAicGlzcyIsICJkb3VjaGUiLCAiaml6eiIsICJib29iIiwgInRpdHMiLCAidGl0dHkiLCAiY2hpbmsiLCAia2lrZSIsICJnb29rIiwgInRyYW5ueSIsICJudWRlIiwgIm5ha2VkIiwgImhvcm55IiwgIm1vbGVzdCIsICJwZWRvcGhpbGUiLCAiaW5jZXN0IiwgImt5cyIsICJraWxseW91IiwgImtpbGx1cnNlbGYiLCAia2lsbHlvdXJzZWxmIiwgImRpZWJpdGNoIiwgImlkaW90IiwgInN0dXBpZCIsICJtb3JvbiIsICJkdW1iYXNzIiwgImR1bWJvIiwgInVnbHkiLCAiaWhhdGUiLCAiaGF0ZXlvdSIsICJoYXRlcnMiLCAic3VpY2lkZSIsICJ0ZXJyb3Jpc3QiLCAic2VtZW4iLCAib3JnYXNtIiwgImJ1dHRob2xlIiwgImJvbGxvY2siLCAiYnVnZ2VyIiwgImJsb29keSIsICJkYW1uIiwgInByaWNrIiwgInNrYW5rIiwgInRob3QiLCAibWlsZiIsICJzZXh5IiwgInNleHgiLCAiY29jYWluZSIsICJoZXJvaW4iLCAic2hpdGhlYWQiLCAic3RmdSIsICJndGZvIiwgInd0ZiIsICJmbWwiLCAibG1mYW8iLCAibnV0c2FjayIsICJzY3JvdHVtIiwgInRlc3RpY2xlIiwgImJvbmVyIiwgImhhbmRqb2IiLCAiYmxvd2pvYiIsICJyaW1qb2IiLCAiamVya29mZiIsICJmYXAiLCAic3Rpbmt5IiwgInNtZWxseSIsICJmYXRhc3MiLCAiZmF0c28iLCAibGFyZGFzcyIsICJzaHV0dXAiLCAiaW1iZWNpbGUiLCAiY3JldGluIiwgImRlZ2VuZXJhdGUiLCAicGVydmVydCIsICJmcmVhayIsICJnYXJiYWdlIiwgIndvcnRobGVzcyIsICJwYXRoZXRpYyIsICJ5b3VzdWNrIiwgImlzdWNrIiwgIm11cmRlciIsICJiaWdhc3MiLCAiamFja2FzcyIsICJzbWFydGFzcyIsICJhc3NoYXQiLCAiYXNzZmFjZSIsICJraXNzbXlhc3MiLCAicGh1Y2siLCAicGh1ayIsICJmdmNrIiwgImZ1eGsiLCAic2hlaXQiLCAiYmljaCIsICJiaW90Y2giLCAiZnVrayIsICJhenoiLCAicGhhZyIsICJzdWtteSIsICJzdWNrbXkiLCAiZWF0bXkiLCAieW9tYW1hIiwgInlvdXJtb20iLCAidXJtb20iLCAic3Rvb3BpZCIsICJkdW1kdW0iLCAiaWRvdCIsICJsb29zZXIiLCAidWdseWZhY2UiLCAiZmF0ZmFjZSIsICJwb29wZmFjZSIsICJwb29waGVhZCIsICJidXR0ZmFjZSIsICJidXR0aGVhZCIsICJkdW1iaGVhZCIsICJtZWF0aGVhZCJdLCAidCI6IFsiYXNzIiwgInRpdCIsICJob2UiLCAiZmFnIiwgInNleCIsICJkaWUiLCAia2lsbCIsICJraWxsZXIiLCAiZHVtYiIsICJmYXQiLCAic3VjayIsICJzdWNrcyIsICJsYW1lIiwgImRvcmsiLCAibmVyZCIsICJqZXJrIiwgImhvIiwgInh4eCIsICJob2VzIiwgImhhdGUiLCAiaGF0ZXIiLCAibG9zZXIiLCAicmFwZSIsICJyYXBlZCIsICJwZWRvIiwgInNwaWMiLCAiYW5hbCIsICJjdW0iLCAiY3JhcCIsICJoZWxsIiwgImd1biIsICJtZXRoIiwgIndlZWQiLCAic3RhYiIsICJhcnNlIiwgInRyYXNoIiwgImNyZWVwIiwgImRydW5rIiwgInNob290Il0sICJyIjogWyJhZG1pbiIsICJtb2RlcmF0b3IiLCAibW9kIiwgImNsYXVkZSIsICJhbnRocm9waWMiLCAib2ZmaWNpYWwiLCAic3lzdGVtIiwgInN0YWZmIiwgInN1cHBvcnQiLCAib3duZXIiXX0='));
 const LEET={'0':'o','1':'i','!':'i','|':'i','3':'e','4':'a','@':'a','5':'s','$':'s','7':'t','+':'t','8':'b','9':'g','6':'g'};
 const SAFEW=['grapes','grape','drapes','drape','scraper','scrape','torpedo','closer','analysis','analyst','canal','gunnar','gundam','dickens','dickinson','dickson','skillet','skills','skill','method','classic','hello','shell','michelle','titan','title','stitch','diesel','fatima','killua','essex','sussex','photo','echo','shoe','cucumber','cumulus','document','scrap','therapist','pedometer','hotshot','whatever','establish','spicy','spice','shooter','analog'].sort((a,b)=>b.length-a.length);
+// stronger filter: slurs, hate words and social-media ads
+(()=>{const X=JSON.parse(atob('eyJzIjogWyJuaWJiYSIsICJuaWJiZXIiLCAibmlnciIsICJuaXFxIiwgIm5pZ3EiLCAibmVnZ2EiLCAibmFnZyIsICJueWdnIiwgIm4xZ2ciLCAic3liYXUiLCAia2trIiwgImhlaWwiLCAic3dhc3Rpa2EiLCAiaG9sb2NhdXN0IiwgImt1a2x1eGtsYW4iLCAid2hpdGVwb3dlciIsICJzaWVnaGVpbCIsICJnZW5vY2lkZSIsICJiZWFuZXIiLCAid2V0YmFjayIsICJ0b3dlbGhlYWQiLCAicmFnaGVhZCIsICJqaWdhYm9vIiwgInBvcmNobW9ua2V5IiwgImNoaW5nY2hvbmciLCAibmVncm8iLCAiZHlrZSIsICJzcGF6IiwgInBha2kiLCAieW91dHViZSIsICJ5b3V0dWIiLCAidGlrdG9rIiwgInRpa3RhayIsICJ0d2l0Y2giLCAiZm9sbG93IiwgInN1YnNjcmliZSIsICJpbnN0YWdyYW0iLCAic25hcGNoYXQiLCAiZGlzY29yZCIsICJvbmx5ZmFucyIsICJ0d2l0dGVyIiwgInR0diJdLCAidCI6IFsibmdhIiwgIm5nYXMiLCAibmdnYSIsICJqZXciLCAiamV3cyIsICJjb29uIiwgImNvb25zIiwgIm5pcCIsICJuaXBzIiwgInRhcmQiLCAidGFyZHMiLCAia21zIiwgInNsYXZlIiwgInNsYXZlcyIsICJseW5jaCJdLCAic2FmZSI6IFsiamV3ZWwiLCAiamV3ZWxzIiwgImpld2VscnkiLCAiamV3ZWxlciIsICJtb250ZW5lZ3JvIiwgInJhY2Nvb24iLCAiY29jb29uIiwgInR5Y29vbiIsICJjdXN0YXJkIiwgIm11c3RhcmQiLCAibGVvdGFyZCIsICJwZXRhcmQiXX0='));BAD.s.push(...X.s);BAD.t.push(...X.t);SAFEW.push(...X.safe);SAFEW.sort((a,b)=>b.length-a.length)})();
+const PROMO=new Set(['yt','tt','ttv','ig','dc','fb','sub','subs','sub2','insta','snap','snapchat','tiktok','youtube','twitch','follow','follows','following','followme','subscribe','discord','onlyfans','twitter']);
+function promoWord(str){const sp=String(str).replace(/([a-z0-9])([A-Z])/g,'$1 $2').replace(/([A-Za-z])(\d)/g,'$1 $2').replace(/(\d)([A-Za-z])/g,'$1 $2');return sp.toLowerCase().split(/[^a-z0-9]+/).some(t=>PROMO.has(t))}
 function nameProblem(n){
   if(typeof n!=='string')return'Pick a name.';n=n.trim();
   if(n.length<3)return'At least 3 characters.';if(n.length>14)return'14 characters max.';
@@ -2440,6 +2454,8 @@ function nameProblem(n){
   for(const w of BAD.s){if(parts.some(x=>x.includes(w)))return nope;const wc=w.replace(/(.)\1+/g,'$1');if(wc===w&&w.length>=4&&coll.split('-').some(x=>x.includes(w)))return nope}
   for(const w of BAD.t){if(toks.includes(w)||parts.some(x=>x===w||x.replace(/(.)\1+/g,'$1')===w))return nope;if(parts.some(x=>(x.startsWith(w)&&x.length<=w.length+3)||(w.length>=4&&x.endsWith(w)&&x.length<=w.length+4)))return nope}
   for(const w of BAD.r){if(toks.includes(w)||compact===w||compact.startsWith(w))return'That name is reserved.'}
+  if(/1488/.test(n))return nope;
+  if(promoWord(n))return'No social media or ads in names, please.';
   return'';
 }
 function safeName(n){return typeof n==='string'&&!nameProblem(n)?n.trim():''}
@@ -2519,7 +2535,7 @@ function setStatus(s){status=s;lobbyPresence();renderOnline()}
 function peerInfo(p){let pr=p.presence||{};if(p.by&&hiddenNames.has(p.by))pr={...pr,n:''};const r=Number.isInteger(pr.r)&&pr.r>=0&&pr.r<RANKS.length?pr.r:0;return{w:wlInt(pr.w),l:wlInt(pr.l),name:safeName(pr.n)||'Player',r,st:typeof pr.st==='string'?pr.st:'',pd:padOk(pr.pd),stk:wlInt(pr.stk)}}
 function renderOnline(){
   const box=$('online');if(!box||box.hidden)return;
-  $('onMe').innerHTML=avHTML(save.av,40)+badgeSVG(rankIdx(save.rp),34);const nm=document.createElement('span');nm.className='onName';const b=document.createElement('b');b.textContent=myName();const sm=document.createElement('small');sm.textContent=rankName(rankIdx(save.rp))+' · '+save.pvp.w+'W \u2013 '+save.pvp.l+'L';nm.append(b,sm);const pen=document.createElement('span');pen.className='pen';pen.textContent='\u270e';$('onMe').append(nm,pen);{const lk=nameLockLeft();$('onRename').textContent=lk>0?'Change in '+fmtDays(lk):'Change name'}
+  $('onMe').innerHTML=picHTML(uid,save.av,40)+badgeSVG(rankIdx(save.rp),34);const nm=document.createElement('span');nm.className='onName';const b=document.createElement('b');b.textContent=crownMe(myName());const sm=document.createElement('small');sm.textContent=rankName(rankIdx(save.rp))+' · '+save.pvp.w+'W \u2013 '+save.pvp.l+'L';nm.append(b,sm);const pen=document.createElement('span');pen.className='pen';pen.textContent='\u270e';$('onMe').append(nm,pen);{const lk=nameLockLeft();$('onRename').textContent=lk>0?'Change in '+fmtDays(lk):'Change name'}
   const others=lobby.filter(p=>!p.sameTab&&p.kind==='viewer'&&!(p.by&&banned.has(p.by)));
   const list=$('onList');list.textContent='';
   $('onCount').textContent=room?(others.length?others.length+' other player'+(others.length>1?'s':'')+' online':'No one else is online right now'):(FB_ON&&fbRtdbOn()?'Sign in to play online':'Online play isn’t available here');
@@ -2547,6 +2563,8 @@ const padOk=id=>typeof id==='string'&&SHOP.paddle.some(i=>i.id===id)?id:SHOP.pad
 const rOk=v=>Number.isInteger(v)&&v>=0&&v<RANKS.length?v:0;
 const AVATARS=[['🦊','#ff9a3d'],['🐼','#d6dde8'],['🐸','#5fe0b7'],['🐯','#ffc93c'],['🦁','#e0a82e'],['🐵','#c08a50'],['🐶','#f0c890'],['🐱','#ffb0c0'],['🐰','#e6e0ff'],['🐨','#9aa3ad'],['🐙','#ff6b8a'],['🦄','#d6a6f2'],['🐲','#5fe08a'],['👾','#b18cff'],['🤖','#8fd3ff'],['👽','#7dff9a'],['🚀','#3f7bff'],['⭐','#ffe14d'],['🌈','#ff5d73'],['🔥','#ff7a1a'],['💎','#3fd4ff'],['🍕','#ffb347'],['🎮','#8e5bff'],['⚡','#ffd24a']];
 const avOk=v=>Number.isInteger(v)&&v>=0&&v<AVATARS.length?v:0;
+let ownerPic='';const PIC_OK=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/;
+function picHTML(id,av,sz){const own=id&&(id===ownerIdNow()||(id===uid&&amOwner()));if(own&&ownerPic&&PIC_OK.test(ownerPic))return'<span class="avOwn" style="width:'+sz+'px;height:'+sz+'px"><img alt="" src="'+ownerPic+'"></span>';return avHTML(av,sz)}
 function avHTML(i,sz){const a=AVATARS[avOk(i)];return'<span class="av" style="width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*.58)+'px;background:radial-gradient(circle at 35% 30%,#fff8,transparent 55%),'+a[1]+'">'+a[0]+'</span>'}
 function myCard(){return{av:avOk(save.av),n:myName(),r:rankIdx(save.rp),w:save.pvp.w,l:save.pvp.l,stk:save.pvp.st||0,pd:save.eq.paddle}}
 function newOpp(o){return{peer:o.peer,by:o.by||'',name:'Player',r:0,w:0,l:0,stk:0,pd:SHOP.paddle[0].id,sc:0,lv:3,dn:false,seen:0,px:.5,gx:.5,left:false,ok:false,j:0,go:-1,prd:0}}
@@ -2963,7 +2981,7 @@ function renderParty(){
     if(!p){const pe=document.createElement('div');pe.className='pPad';pe.innerHTML='<div class="pEmpty">+</div>';s.append(pe,el('b','','Open slot'),el('small','','Share code '+(vs.code||'')));stage.append(s);continue}
     if(k===0){const cr=el('span','pCrown','♛');cr.title='Party leader';s.append(cr)}
     const pad=document.createElement('div');pad.className='pPad';const im=new Image();im.alt='';im.src=spriteURL(p.pd);pad.append(im);
-    const nm=el('b','');nm.innerHTML=avHTML(p.av,20);nm.append(' '+(p.me?p.name+' (you)':p.name));const rk=el('span','pRk','');rk.innerHTML=badgeSVG(p.r,26);rk.append(el('small','',rankName(p.r)));
+    const nm=el('b','');nm.innerHTML=picHTML(p.by,p.av,20);nm.append(' '+(p.me?crownMe(p.name)+' (you)':(p.by&&p.by===ownerIdNow()?'\u{1F451} ':'')+p.name));const rk=el('span','pRk','');rk.innerHTML=badgeSVG(p.r,26);rk.append(el('small','',rankName(p.r)));
     const wl=el('small','pWl',p.w+'W – '+p.l+'L'+(p.stk>=2?' · \u{1F525}'+p.stk:''));
     const lead=k===0,st=p.me?(lead?'Leader':vs.ok?'Ready':'Not ready'):(p.prd<vs.round?'Viewing results':lead?'Leader':p.ok?'Ready':'Not ready');
     const chip=el('span','pSt '+(st==='Ready'||st==='Leader'?'ok':'no'),st);
@@ -2991,9 +3009,50 @@ function drawGhosts(){
     ctx.save();ctx.globalAlpha=.3;ctx.drawImage(spr,x-70*k,paddle.y-26*k,140*k,64*k);ctx.globalAlpha=.75;ctx.font='600 11px Rubik';ctx.textAlign='center';ctx.fillStyle='#e8e0ff';
     ctx.fillText(o.name.length>10?o.name.slice(0,10)+'…':o.name,x,paddle.y+24);ctx.restore()}
 }
+
+// ===== owner photo =====
+function ownerPickPhoto(){if(!isOwnerV||!db)return;const inp=document.createElement('input');inp.type='file';inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0];if(!f)return;const url=URL.createObjectURL(f);const im=new Image();
+    im.onload=async()=>{const S=192,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d');const m=Math.min(im.width,im.height);
+      x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,S,S);URL.revokeObjectURL(url);const data=c.toDataURL('image/jpeg',.85);
+      try{await db.doc('meta/ownerpic').set({img:data,at:Date.now()});ownerPic=data;sfx.power();showToast('mission','\u{1F451} Your photo is now your profile picture!');$('avBox').hidden=true;openMyProfile();renderOnline();lobbyPresence()}
+      catch(e){showToast('ach','Couldn’t save the photo. Try a smaller picture.')}};
+    im.onerror=()=>{URL.revokeObjectURL(url);showToast('ach','That picture didn’t load.')};im.src=url};
+  inp.click()}
+// ===== follows, pinned posts, owner perks =====
+let news=null,pins={rv:''},adDraft=null;const folCache=new Map();
+const isFollowing=id=>save.follows.some(f=>f.id===id);
+async function toggleFollow(id,name){
+  if(!frCan()){askAcct('follow players');return}
+  if(!id||id===uid)return;
+  if(isFollowing(id)){save.follows=save.follows.filter(f=>f.id!==id)}
+  else{if(save.follows.length>=200){showToast('ach','You can follow up to 200 players.');return}save.follows.unshift({id,n:String(name||'').slice(0,14),at:Date.now()});showToast('mission','Following '+(name||'player')+'!')}
+  persist();folCache.delete(id);try{await frSave()}catch(e){}}
+async function followerCount(id){if(!db||!uid)return null;const c=folCache.get(id);if(c&&Date.now()-c.t<60000)return c.n;let n=0;
+  try{if(FB_ON){const q=await db.collection('freq').where('foIds','array-contains',id).limit(500).get();n=q.docs.length}
+    else{const q=await db.collection('freq').limit(500).get();n=q.docs.filter(d=>{const v=d.data()||{};return Array.isArray(v.foIds)&&v.foIds.includes(id)}).length}}catch(e){return null}
+  folCache.set(id,{n,t:Date.now()});return n}
+async function fillFol(id){const box=$('pfFol');if(!box)return;
+  const put=(a,b)=>{if(!box.isConnected)return;box.innerHTML='<span><b>'+a+'</b> follower'+(String(a)==='1'?'':'s')+'</span><span><b>'+b+'</b> following</span>'};
+  if(!db||!uid){box.textContent='';return}
+  let following=id===uid?save.follows.length:'…';put('…',following);
+  const fc=await followerCount(id);
+  if(id!==uid){try{const d=await db.doc('freq/'+id).get();const v=d.exists?d.data()||{}:{};following=Array.isArray(v.foIds)?v.foIds.length:0}catch(e){following='–'}}
+  put(fc===null?'–':fc.toLocaleString(),following)}
+function renderNews(){const c=$('newsCard');if(!c)return;let hid='';try{hid=localStorage.getItem('brickpop-newsx')||''}catch(e){}
+  if(state!=='menu'||!news||(!isOwnerV&&hid===String(news.at))){c.hidden=true;return}
+  c.textContent='';const x=document.createElement('button');x.className='nx';x.textContent='×';x.setAttribute('aria-label','Hide this post');
+  x.onclick=e=>{e.stopPropagation();try{localStorage.setItem('brickpop-newsx',String(news.at))}catch(_){}c.hidden=true;sfx.clink()};
+  const b=document.createElement('b');b.textContent='📌 FROM THE CREATOR';const p=document.createElement('p');p.textContent=news.t;const sm=document.createElement('small');sm.textContent=news.at?ago(news.at):'';
+  if(!isOwnerV)c.append(x);c.append(b,p,sm);c.hidden=false}
+function ownerUnlockAll(){if(!isOwnerV)return;let got=0;
+  for(const c of['paddle','trail','fx','bg'])for(const it of SHOP[c])if(!save.own[c].includes(it.id)){save.own[c].push(it.id);got++}
+  if(save.coins<99999){save.coins=99999;got++}
+  if(got){persist();try{coinHud()}catch(e){}try{renderShop()}catch(e){}try{checkAch()}catch(e){}setTimeout(()=>showToast('mission','👑 Owner perks: every item unlocked + 99,999 coins'),1200)}}
 // ===== friends, recent opponents, profiles =====
 (function(){const raw=RAW0||{};
   const idOk=v=>typeof v==='string'&&v.length>0&&v.length<=80;
+  save.follows=Array.isArray(raw.follows)?raw.follows.filter(f=>f&&idOk(f.id)).slice(0,200).map(f=>({id:f.id,n:typeof f.n==='string'?f.n.slice(0,14):'',at:okInt(f.at,1e13)})):[];
   save.friends=Array.isArray(raw.friends)?raw.friends.filter(f=>f&&idOk(f.id)).slice(0,60).map(f=>({id:f.id,n:typeof f.n==='string'?f.n.slice(0,14):'',at:okInt(f.at,1e13)})):[];
   save.recent=Array.isArray(raw.recent)?raw.recent.filter(f=>f&&idOk(f.id)).slice(0,10).map(f=>({id:f.id,n:typeof f.n==='string'?f.n.slice(0,14):'',r:Math.min(TOP_RANK,okInt(f.r)),res:['w','l','d'].includes(f.res)?f.res:'d',at:okInt(f.at,1e13),pd:padOk(f.pd)})):[];
   save.pvp.st=okInt(raw.pvp&&raw.pvp.st,9999);save.pvp.bs=Math.max(save.pvp.st,okInt(raw.pvp&&raw.pvp.bs,9999));
@@ -3024,14 +3083,16 @@ async function frLoadFb(){
 let frSaveT=null;function frSaveSoon(){clearTimeout(frSaveT);if(frCan())frSaveT=setTimeout(()=>frSave().catch(()=>{}),800)}
 async function frLoad(){if(!db||!uid||frBusy)return;frBusy=true;
   try{let me;if(FB_ON)me=await frLoadFb();else{const s=await db.collection('freq').limit(500).get();frDocs=s.docs.map(d=>({id:d.id,v:d.data()||{}}));me=frDocs.find(d=>d.id===uid)}
-    if(me)frMine={out:{...frObj(me.v.out)},acc:{...frObj(me.v.acc)},dec:{...frObj(me.v.dec)}};await frSync()}catch(e){}
+    if(me)frMine={out:{...frObj(me.v.out)},acc:{...frObj(me.v.acc)},dec:{...frObj(me.v.dec)}};
+    if(me&&me.v.fo&&typeof me.v.fo==='object'){const fo=frObj(me.v.fo);save.follows=Object.keys(fo).filter(id=>id&&id!==uid&&id.length<=80).slice(0,200).map(id=>{const o=frObj(fo[id]);return{id,n:String(o.n||'').slice(0,14),at:+o.at||0}}).sort((a,b)=>b.at-a.at);persist()}
+    await frSync()}catch(e){}
   frBusy=false;frBadge();renderFriendsPanel()}
 function frIncoming(){if(!uid)return[];return frDocs.filter(d=>{if(d.id===uid||banned.has(d.id)||isFriend(d.id)||frMine.acc[d.id])return false;const o=frObj(frObj(d.v.out)[uid]);if(!o.at)return false;return!((+frMine.dec[d.id]||0)>=(+o.at||0))})
   .map(d=>({id:d.id,n:shownName(d.id,d.v.n)||'Player',r:rOk(d.v.r),at:+frObj(d.v.out)[uid].at||0})).sort((a,b)=>b.at-a.at)}
 function frSent(){return Object.keys(frMine.out).filter(id=>!isFriend(id)).map(id=>({id,n:shownName(id,frObj(frMine.out[id]).n)||'Player',at:+frObj(frMine.out[id]).at||0})).sort((a,b)=>b.at-a.at)}
 async function frSave(){if(!frCan())throw{code:'no_write'};
   const trim=o=>{const ks=Object.keys(o);if(ks.length>80)ks.sort((a,b)=>(+frObj(o[a]).at||+o[a]||0)-(+frObj(o[b]).at||+o[b]||0)).slice(0,ks.length-80).forEach(k=>delete o[k]);return o};
-  const out=trim(frMine.out);await db.doc('freq/'+uid).set({n:pubName(),r:rankIdx(save.rp),out,outIds:Object.keys(out),acc:trim(frMine.acc),dec:trim(frMine.dec),fr:Object.fromEntries(save.friends.slice(0,60).map(f=>[f.id,{n:String(f.n||'').slice(0,14),at:+f.at||0}])),at:Date.now()})}
+  const out=trim(frMine.out);await db.doc('freq/'+uid).set({n:pubName(),r:rankIdx(save.rp),out,outIds:Object.keys(out),acc:trim(frMine.acc),dec:trim(frMine.dec),fr:Object.fromEntries(save.friends.slice(0,60).map(f=>[f.id,{n:String(f.n||'').slice(0,14),at:+f.at||0}])),fo:Object.fromEntries(save.follows.slice(0,200).map(f=>[f.id,{n:String(f.n||'').slice(0,14),at:+f.at||0}])),foIds:save.follows.slice(0,200).map(f=>f.id),at:Date.now()})}
 async function frSync(){let ch=false;
   for(const d of frDocs){if(d.id===uid||banned.has(d.id))continue;const mine=frMine.out[d.id];if(!mine)continue;const acc=frObj(d.v.acc),dec=frObj(d.v.dec);
     if(acc[uid]&&!isFriend(d.id)){addFriend(d.id,d.v.n||frObj(mine).n||'',true);delete frMine.out[d.id];ch=true;showToast('mission',(shownName(d.id,d.v.n)||'A player')+' accepted your friend request!')}
@@ -3071,6 +3132,10 @@ function renderFriendsPanel(){const box=$('friendsP');if(!box||box.hidden)return
     msg.textContent=save.friends.length+' friend'+(save.friends.length>1?'s':'')+'. Tap someone to see their profile.';
     save.friends.slice().sort((a,b)=>(frOnline(b.id)?1:0)-(frOnline(a.id)?1:0)).forEach(f=>{const d=info(f.id),on=frOnline(f.id);
       frRow(L,f.id,shownName(f.id,d?d.name:f.n)||'Player',d?rankName(rankIdx(d.rp))+' · '+d.w+'W '+d.l+'L':'Friend',d?rankIdx(d.rp):0,[],on?['on','Online']:null)})}
+  else if(frTab==='following'){
+    if(!save.follows.length){msg.textContent='You’re not following anyone yet. Open a player’s profile and tap Follow!';return}
+    msg.textContent='Following '+save.follows.length+'. Tap someone to see their profile.';
+    save.follows.forEach(f=>{const d=info(f.id);frRow(L,f.id,shownName(f.id,d?d.name:f.n)||'Player',d?rankName(rankIdx(d.rp))+' · '+d.w+'W '+d.l+'L':'Following',d?rankIdx(d.rp):0,[frBtn('Unfollow','',async()=>{await toggleFollow(f.id,f.n);renderFriendsPanel()})],frOnline(f.id)?['on','Online']:null)})}
   else if(frTab==='requests'){
     const inc=frIncoming(),sent=frSent();
     msg.textContent=inc.length?'People who want to be your friend:':'No new friend requests.';
@@ -3104,19 +3169,20 @@ async function openProfile(id,hint){
   if(!id)return;if(id===uid){openMyProfile();return}unlock();
   const card=$('profCard');$('prof').hidden=false;hint=hint||{};
   const draw=d=>{const name=shownName(id,d?d.name:hint.name)||shownName(id,hint.name)||'Player',r=d?rankIdx(d.rp):rOk(hint.r),pd=padOk(d&&d.pd||hint.pd),rt=roleTag(id),wk=d&&d.wk===weekKey()?d.wks:0;
-    card.innerHTML='<div class="pfTop">'+(d?avHTML(d.av,84):'')+badgeSVG(r,d?56:96)+'<div class="pfName"><b>'+esc(name)+'</b>'+(rt?'<span class="role r-'+rt+'">'+rt+'</span>':'')+'<small>'+rankName(r)+(d?' · '+d.rp.toLocaleString()+' RP':'')+'</small></div></div>'+
+    card.innerHTML='<div class="pfTop">'+(d?picHTML(id,d.av,84):'')+badgeSVG(r,d?56:96)+'<div class="pfName"><b>'+esc(name)+'</b>'+(rt?'<span class="role r-'+rt+'">'+rt+'</span>':'')+'<small>'+rankName(r)+(d?' · '+d.rp.toLocaleString()+' RP':'')+'</small></div></div>'+
       '<div class="pfPad"><img alt="" src="'+spriteURL(pd)+'"><small>'+esc(item('paddle',pd).name)+'</small></div>'+
       (d?'<div class="stats pfStats">'+profStat(d.score.toLocaleString(),'Best score')+profStat(d.bl||d.level,'Best level')+profStat(d.cb,'Best combo')+profStat(d.w+'–'+d.l,'Wins – losses')+profStat(d.st+' / '+d.bs,'Streak / best')+profStat(wk?wk.toLocaleString():'–','This week')+'</div>'
         :'<p class="tip">'+(hint.w!==undefined?hint.w+'W – '+hint.l+'L · ':'')+'This player hasn’t posted stats yet.</p>')+
-      '<div class="fRow pfBtns"><button id="pfFr">'+({friend:'Remove friend',incoming:'Accept request',sent:'Request sent \u2713',none:'Add friend'}[frState(id)])+'</button>'+(db&&uid?'<button class="pill" id="pfRep">⚑ Report</button>':'')+'</div><button class="pill" id="pfClose">Close</button>';
+      '<div class="pfFol" id="pfFol"></div><div class="fRow pfBtns"><button id="pfFr">'+({friend:'Remove friend',incoming:'Accept request',sent:'Request sent \u2713',none:'Add friend'}[frState(id)])+'</button>'+'<button class="pill" id="pfFo">'+(isFollowing(id)?'Following ✓':'+ Follow')+'</button>'+(db&&uid?'<button class="pill" id="pfRep">⚑ Report</button>':'')+'</div><button class="pill" id="pfClose">Close</button>';
     $('pfFr').onclick=async()=>{sfx.clink();const st=frState(id);if(st==='friend')frUnfriend(id);else if(st==='incoming')await frAccept(id,name);else if(st==='sent')await frCancel(id);else await frSend(id,name);draw(d);renderRecent()};
-    if($('pfRep'))$('pfRep').onclick=()=>{$('prof').hidden=true;openReport(id,name)};$('pfClose').onclick=()=>{$('prof').hidden=true}};
+    if($('pfRep'))$('pfRep').onclick=()=>{$('prof').hidden=true;openReport(id,name)};$('pfClose').onclick=()=>{$('prof').hidden=true};
+    $('pfFo').onclick=async()=>{sfx.clink();await toggleFollow(id,name);draw(d)};fillFol(id)};
   draw(null);
   if(db){try{const s=await db.doc('scores/'+id).get();if(s.exists&&!$('prof').hidden)draw(cleanDoc(s))}catch(e){}}
 }
 function openMyProfile(){
   unlock();if(state==='play')pause();const card=$('profCard'),S=save.stats,r=rankIdx(save.rp);weekRoll();
-  card.innerHTML='<div class="pfTop"><button class="pfAv" id="pfAv" aria-label="Change profile picture">'+avHTML(save.av,84)+'<i>\u270E</i></button>'+badgeSVG(r,56)+'<div class="pfName"><b id="pfMe" role="button" tabindex="0">'+esc(myName())+' ✎</b>'+(roleTag(uid)?'<span class="role r-'+roleTag(uid)+'">'+roleTag(uid)+'</span>':'')+'<small>'+rankName(r)+' · '+save.rp.toLocaleString()+' RP</small></div></div>'+
+  card.innerHTML='<div class="pfTop"><button class="pfAv" id="pfAv" aria-label="Change profile picture">'+picHTML(uid,save.av,84)+'<i>\u270E</i></button>'+badgeSVG(r,56)+'<div class="pfName"><b id="pfMe" role="button" tabindex="0">'+esc(crownMe(myName()))+' ✎</b>'+(roleTag(uid)?'<span class="role r-'+roleTag(uid)+'">'+roleTag(uid)+'</span>':'')+'<small>'+rankName(r)+' · '+save.rp.toLocaleString()+' RP</small></div></div>'+'<div class="pfFol" id="pfFol"></div>'+
     '<div class="pfPad"><img alt="" src="'+spriteURL(save.eq.paddle)+'"><small>'+esc(item('paddle',save.eq.paddle).name)+'</small></div>'+
     '<b class="pfH">Personal records</b><div class="stats pfStats">'+
     profStat(best.toLocaleString(),'High score')+profStat(S.bestCombo,'Highest combo')+profStat(S.bestLevel||1,'Best level')+
@@ -3126,9 +3192,14 @@ function openMyProfile(){
     '<button class="pill" id="pfClose">Close</button>';
   $('prof').hidden=false;sfx.clink();
   $('pfMe').onclick=()=>{$('prof').hidden=true;openName()};$('pfAv').onclick=openAvPicker;$('pfClose').onclick=()=>{$('prof').hidden=true};
+  fillFol(uid);
 }
 $('ovProf').addEventListener('click',openMyProfile);
-function openAvPicker(){$('prof').hidden=true;const g=$('avGrid');g.textContent='';AVATARS.forEach((a,i)=>{const b=document.createElement('button');b.className='avPick'+(i===avOk(save.av)?' on':'');b.innerHTML=avHTML(i,50);b.setAttribute('aria-label','Profile picture '+(i+1));
+function openAvPicker(){$('prof').hidden=true;const g=$('avGrid');g.textContent='';
+  if(isOwnerV&&db){const w=document.createElement('div');w.className='ownPicRow';w.append(el('small','','\u{1F451} Owner only'));
+    const up=el('button','pill','\u{1F4F7} Use my own photo');up.onclick=ownerPickPhoto;w.append(up);
+    if(ownerPic){const rm=el('button','pill','Remove photo');rm.onclick=async()=>{try{await db.doc('meta/ownerpic').delete();ownerPic='';showToast('mission','Photo removed.');$('avBox').hidden=true;openMyProfile();renderOnline()}catch(e){showToast('ach','Couldn’t remove it.')}};w.append(rm)}
+    g.append(w)}AVATARS.forEach((a,i)=>{const b=document.createElement('button');b.className='avPick'+(i===avOk(save.av)?' on':'');b.innerHTML=avHTML(i,50);b.setAttribute('aria-label','Profile picture '+(i+1));
   b.onclick=()=>{save.av=i;persist();sfx.clink();$('avBox').hidden=true;lobbyPresence();if(vs&&vs.party&&vsRoom)vsRoom.presence({av:i}).catch(()=>{});syncScore(0,1);showToast('mission','Profile picture updated!');openMyProfile()};g.append(b)});$('avBox').hidden=false;sfx.clink()}
 $('avClose').addEventListener('click',()=>{$('avBox').hidden=true;openMyProfile()});
 // ===== weekly tournament =====
@@ -3161,7 +3232,7 @@ async function loadFriends(){if(!db||friendLoading)return;friendLoading=true;con
   try{const res=await Promise.all(ids.map(id=>db.doc('scores/'+id).get().then(s=>s.exists?cleanDoc(s):null).catch(()=>null)));friendDocs=res.filter(Boolean)}catch(e){friendDocs=[]}
   friendLoading=false;if(lbTab==='friends')renderLb()}
 // ===== challenge a friend =====
-const GAME_URL='https://claude.ai/artifact/Jb5HmG9ZfMqQEx1vQW3fUZ';
+const GAME_URL=IN_CLAUDE?'https://claude.ai/artifact/Jb5HmG9ZfMqQEx1vQW3fUZ':'https://investstardon-hub.github.io/Block-havoc/';
 let lastGame=null,chg=null,chalBusy=false,chalBlob=null,chalText='';
 function badgeImage(i,sz){return new Promise(res=>{try{const f=document.getElementById('bpMetal');let s=badgeSVG(i,sz).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" ');
   if(f)s=s.replace('aria-hidden="true">','aria-hidden="true"><defs>'+f.outerHTML+'</defs>');const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)}catch(e){res(null)}})}
@@ -3265,6 +3336,7 @@ function textProblem(t){if(typeof t!=='string')return'Write a few words.';t=t.tr
   if(/https?:|www\.|\.(com|net|org|gg|io|co|me|tv|xyz)\b|@\w/i.test(t))return'No links or emails, please.';
   if(/\d{6,}|\d{3}[\s.\-]\d{3}[\s.\-]\d{4}/.test(t))return'No phone numbers or personal info, please.';
   if(/(.)\1{7,}/.test(t))return'Please don’t spam letters.';
+  if(promoWord(t))return'No ads or social media in reviews, please.';
   for(const w of t.split(/[\s,;:!?()"]+/))if(w&&badWord(w))return'Please keep your review kind and clean.';
   const runs=t.match(/(?:\b[A-Za-z0-9@$!]\b[\s.\-_*]*){3,}/g)||[];for(const r of runs)if(badWord(r.replace(/[^A-Za-z0-9@$!]/g,'')))return'Please keep your review kind and clean.';
   return''}
@@ -3290,13 +3362,15 @@ function renderReviews(){const box=$('reviewsP');if(!box||box.hidden)return;
   if(rvState==='loading'){msg.textContent='Loading reviews…';return}
   if(rvState==='err'){msg.textContent='Reviews are unavailable right now.';return}
   let list=rvVisible();if(rvSort==='high')list=list.slice().sort((a,b)=>b.s-a.s||b.at-a.at);else if(rvSort==='low')list=list.slice().sort((a,b)=>a.s-b.s||b.at-a.at);
+  if(pins.rv){const pi=list.findIndex(x=>x.id===pins.rv);if(pi>0){list=list.slice();list.unshift(list.splice(pi,1)[0])}}
   msg.textContent=list.length?'':'No reviews yet. Be the first to tell everyone what you think!';
-  list.forEach(x=>{const li=el('li','rvItem'+(x.id===uid?' me':''));const top=el('div','rvTop');const bd=el('span','bslot','');bd.innerHTML=badgeSVG(x.r,28);
-    const who=el('span','rvWho');who.append(el('b','',(shownName(x.id,x.n)||'Player')+(x.id===uid?' (you)':'')),el('small','',rankName(x.r)+' · '+ago(x.at)+(x.ed?' · edited':'')));
+  list.forEach(x=>{const li=el('li','rvItem'+(x.id===uid?' me':'')+(x.id===pins.rv?' pin':''));const top=el('div','rvTop');const bd=el('span','bslot','');bd.innerHTML=badgeSVG(x.r,28);
+    const who=el('span','rvWho');who.append(el('b','',(x.id===pins.rv?'📌 ':'')+(shownName(x.id,x.n)||'Player')+(x.id===uid?' (you)':'')),el('small','',rankName(x.r)+' · '+ago(x.at)+(x.ed?' · edited':'')));
     who.onclick=()=>openProfile(x.id,{name:shownName(x.id,x.n),r:x.r});
     top.append(bd,who,el('span','rvS',starStr(x.s)));li.append(top,el('p','rvT',x.t));
     const acts=el('div','rvActs');
     if(db&&uid&&x.id!==uid){const f=el('button','frB','⚑ Report');f.onclick=()=>openReport(x.id,shownName(x.id,x.n)||'Player');acts.append(f)}
+    if(isOwnerV){const pb=el('button','frB',pins.rv===x.id?'Unpin':'📌 Pin');pb.onclick=async()=>{pb.disabled=true;try{const nv=pins.rv===x.id?'':x.id;await db.doc('meta/pins').set({rv:nv,at:Date.now()});pins.rv=nv;renderReviews()}catch(e){pb.disabled=false;showToast('ach','Couldn’t pin it.')}};acts.append(pb)}
     if(isOwnerV&&x.id!==uid){const d=el('button','frB danger','Delete');d.onclick=async()=>{d.disabled=true;try{await db.doc('reviews/'+x.id).delete()}catch(e){showToast('ach','Couldn’t delete it.')}};acts.append(d)}
     else if(isMod()&&!protectedId(x.id)&&x.id!==uid){const h=el('button','frB','Hide');h.onclick=async()=>{h.disabled=true;try{await mod.hide(x.id)}catch(e){}};acts.append(h)}
     if(acts.childElementCount)li.append(acts);L.append(li)})}
@@ -3350,7 +3424,10 @@ function recomputeMod(){
   renderLb();renderOnline();if(!$('admin').hidden)renderAdmin();
   $('ovAdmin').hidden=!(isOwnerV||isMod());$('ovAdmin').textContent=isOwnerV?'Admin':'Mod tools';
 }
-function shownName(id,n){return id&&hiddenNames.has(id)?'':safeName(n)}
+function ownerIdNow(){try{return ownerId||(FB_ON?OWNER_UID:'')}catch(e){return''}}
+function amOwner(){try{return isOwnerV}catch(e){return false}}
+function shownName(id,n){if(id&&hiddenNames.has(id))return'';const v=safeName(String(n||'').replace(/^\u{1F451}\s*/u,''));return v&&id&&id===ownerIdNow()?'\u{1F451} '+v:v}
+const crownMe=n=>amOwner()?'\u{1F451} '+n:n;
 function roleTag(id){return !id?'':id===ownerId?'OWNER':modsMap.has(id)?'MOD':''}
 (async()=>{
   try{await backendReady}catch(e){}for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,100));
@@ -3361,6 +3438,10 @@ function roleTag(id){return !id?'':id===ownerId?'OWNER':modsMap.has(id)?'MOD':''
   db.collection('modacts').onSnapshot(s=>{modActs=new Map(s.docs.map(d=>{const v=d.data()||{};return[d.id,{bans:v.bans&&typeof v.bans==='object'?v.bans:{},hide:v.hide&&typeof v.hide==='object'?v.hide:{}}]}));recomputeMod()},()=>{});
   db.doc('meta/owner').onSnapshot(d=>{const v=d.exists?d.data():null;ownerId=v&&typeof v.uid==='string'?v.uid:'';
     if(isOwnerV&&uid&&ownerId!==uid)db.doc('meta/owner').set({uid,at:Date.now()}).catch(()=>{});recomputeMod()},()=>{});
+  db.doc('meta/news').onSnapshot(d=>{const v=d.exists?d.data():null;news=v&&typeof v.t==='string'&&v.t.trim()?{t:v.t.slice(0,300),at:+v.at||0}:null;renderNews();if(!$('admin').hidden&&adTab==='post')renderAdmin()},()=>{});
+  db.doc('meta/pins').onSnapshot(d=>{const v=d.exists?d.data():null;pins.rv=v&&typeof v.rv==='string'?v.rv.slice(0,80):'';try{renderReviews()}catch(e){}},()=>{});
+  db.doc('meta/ownerpic').onSnapshot(d=>{const v=d.exists?d.data():null;ownerPic=v&&typeof v.img==='string'&&v.img.length<400000&&PIC_OK.test(v.img)?v.img:'';try{renderOnline();renderParty()}catch(e){}},()=>{});
+  ownerUnlockAll();
   recomputeMod();
 })();
 let repTarget=null;
@@ -3407,7 +3488,7 @@ const mod={
 };
 function renderAdmin(){
   if($('admin').hidden)return;
-  const tabs=isOwnerV?['reports','players','bans','mods']:['players','bans'];if(!tabs.includes(adTab))adTab='players';
+  const tabs=isOwnerV?['reports','players','bans','mods','post']:['players','bans'];if(!tabs.includes(adTab))adTab='players';
   document.querySelectorAll('#admin .tab').forEach(t=>{t.hidden=!tabs.includes(t.dataset.ad);t.setAttribute('aria-selected',t.dataset.ad===adTab)});
   $('admTitle').textContent=isOwnerV?'Admin':'Mod tools';
   $('admNote').textContent=isOwnerV?'Only you (the owner) can see this. You’re the only admin.':'You’re a moderator. You can hide bad names and ban players. Only the owner can change mods.';
@@ -3428,6 +3509,15 @@ function renderAdmin(){
     if(!items.length){$('adMsg').textContent='Nobody is banned.';return}
     items.forEach(x=>{const byTxt=x.by==='owner'?'Banned by the owner':'Banned by mod '+((modsMap.get(x.by)||{}).n||'');
       const can=isOwnerV||(x.by===uid);row((x.n&&safeName(x.n))||'Player',byTxt,can?[adBtn('Unban','',()=>isOwnerV?own.unban(x.id):mod.unban(x.id))]:[])})}
+  else if(adTab==='post'){
+    const li=document.createElement('li');li.className='adPost';const ta=document.createElement('textarea');ta.maxLength=300;
+    ta.placeholder='Write a message for every player, like “New bosses this weekend!”';ta.value=adDraft!==null?adDraft:(news?news.t:'');
+    ta.addEventListener('input',()=>{adDraft=ta.value});ta.addEventListener('keydown',e=>e.stopPropagation());
+    const go=adBtn(news?'Update pinned post':'📌 Pin post','modb',async()=>{const t=ta.value.trim();if(!t){$('adMsg').textContent='Type a message first.';return}
+      try{const at=Date.now();await db.doc('meta/news').set({t:t.slice(0,300),at});news={t:t.slice(0,300),at};adDraft=null;renderNews();$('adMsg').textContent='Pinned! Every player sees it on the main menu.'}catch(e){$('adMsg').textContent='Couldn’t post it. Check your Firestore rules.'}});
+    const rm=adBtn('Remove post','danger',async()=>{try{await db.doc('meta/news').delete();news=null;renderNews();adDraft='';$('adMsg').textContent='Post removed.'}catch(e){$('adMsg').textContent='Couldn’t remove it.'}});
+    const row=document.createElement('div');row.className='fRow';row.append(go);if(news)row.append(rm);
+    li.append(ta,row);L.append(li);if(!$('adMsg').textContent)$('adMsg').textContent=news?'This is pinned on everyone’s main menu right now:':'Your post shows up at the top of every player’s main menu.';return}
   else if(adTab==='mods'){
     if(!modsMap.size){$('adMsg').textContent='No mods yet. Use “Make mod” on the Players tab.';return}
     for(const [id,v] of modsMap)row((v.n&&safeName(v.n))||'Player','Moderator',[adBtn('Remove mod','danger',()=>own.unmod(id))],'MOD')}
