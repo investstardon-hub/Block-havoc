@@ -730,6 +730,7 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
       </div>
       <div class="welcome" id="avBox" hidden><div class="wCard"><h2>Profile picture</h2><div class="avGrid" id="avGrid"></div><button class="pill" id="avClose" style="flex:none;padding:0 24px">Close</button></div></div>
       <div class="welcome" id="prof" hidden><div class="wCard profCard" id="profCard"></div></div>
+      <div class="welcome" id="invBox" hidden><div class="wCard"><h2>⚔ Battle invite!</h2><p id="invTx"></p><div class="fRow"><button id="invYes">Accept</button><button class="pill" id="invNo">Decline</button></div></div></div>
       <div class="welcome" id="chalBox" hidden>
         <div class="wCard chalCard">
           <h2>Challenge a friend</h2>
@@ -2118,7 +2119,7 @@ function renderAcct(){const m=acMode,signed=!!fbUser,sh=(id,on)=>{$(id).hidden=!
   const T={up:['Create account','A free account lets friends find you, add you and see your rank. Your password is never shown to anyone.','Create account'],
     in:['Sign in','Welcome back! Sign in to get your friends and rank on this device.','Sign in'],
     name:['Pick a username','This is how players find you. Letters, numbers and _ only (3 to 14). Every username is one of a kind.','Save username'],
-    me:['Your account','Signed in as '+(acctName||'(no username yet)')+(fbUser&&fbUser.email?' · '+fbUser.email:'')+' · Your ID: '+(fbUser?fbUser.uid:'')+(fbUser&&OWNER_UID&&fbUser.uid===OWNER_UID?' · You are the ADMIN 👑':' · Not admin')+' · Game version 10',''],
+    me:['Your account','Signed in as '+(acctName||'(no username yet)')+(fbUser&&fbUser.email?' · '+fbUser.email:'')+' · Your ID: '+(fbUser?fbUser.uid:'')+(fbUser&&OWNER_UID&&fbUser.uid===OWNER_UID?' · You are the ADMIN 👑':' · Not admin')+' · Game version 11',''],
     del:['Delete account?','This removes your username, friends, scores and reviews from the server for good. Type your password to confirm.','Delete forever']}[m];
   $('acTitle').textContent=T[0];$('acInfo').textContent=T[1];$('acGo').textContent=T[2];
   if((m==='up'||m==='name')&&!$('acName').value)$('acName').value=String(save.name||'').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g,'').slice(0,14)}
@@ -2528,8 +2529,10 @@ async function fbLobbyRoom(){try{await backendReady}catch(e){}if(!fbRtdbOn()||!f
 const VS_TIME=90000,BOTS=['Bot Nova','Bot Pixel','Bot Comet','Bot Blaze','Bot Orbit','Bot Echo','Bot Zip','Bot Luna'];
 let room=null,lobby=[],status='menu',vs=null,vsRoom=null,searchT0=0,lastPres=0,pairT=null,pendVs='';
 (async()=>{try{room=IN_CLAUDE?await window.claude.use('room'):FB_ON?await fbLobbyRoom():null;if(!room)return;
-  room.onPeers(ch=>{lobby=ch.peers;renderOnline();tryMatch()},()=>{room=null;renderOnline()});lobbyPresence();renderOnline()}catch(e){room=null}})();
-function lobbyPresence(){if(!room)return;room.presence({...myCard(),st:status,vsn:status==='matching'?pendVs:''}).catch(()=>{})}
+  room.onPeers(ch=>{lobby=ch.peers;renderOnline();tryMatch();checkInv()},()=>{room=null;renderOnline()});lobbyPresence();renderOnline()}catch(e){room=null}})();
+let outInv=null,invShown=null;const seenInv=new Set();
+function invOut(){return outInv&&Date.now()-outInv.at<120000?{to:outInv.to,code:outInv.code,at:outInv.at}:null}
+function lobbyPresence(){if(!room)return;room.presence({...myCard(),st:status,vsn:status==='matching'?pendVs:'',inv:invOut()}).catch(()=>{})}
 const wlInt=v=>Number.isInteger(v)&&v>=0?Math.min(v,99999):0;
 function setStatus(s){status=s;lobbyPresence();renderOnline()}
 function peerInfo(p){let pr=p.presence||{};if(p.by&&hiddenNames.has(p.by))pr={...pr,n:''};const r=Number.isInteger(pr.r)&&pr.r>=0&&pr.r<RANKS.length?pr.r:0;return{w:wlInt(pr.w),l:wlInt(pr.l),name:safeName(pr.n)||'Player',r,st:typeof pr.st==='string'?pr.st:'',pd:padOk(pr.pd),stk:wlInt(pr.stk)}}
@@ -2964,7 +2967,7 @@ function paddleSprite(id){id=padOk(id);if(spriteCache[id])return spriteCache[id]
 function spriteURL(id){id=padOk(id);if(!spriteUrl[id]){try{spriteUrl[id]=paddleSprite(id).toDataURL('image/png')}catch(e){spriteUrl[id]=''}}return spriteUrl[id]}
 function openParty(){$('online').hidden=true;$('party').hidden=false;setStatus('friend');renderParty()}
 function partyFull(){leaveVsRoom();vs=null;$('party').hidden=true;setStatus('menu');openOnline();$('fErr').textContent='That party is full (4 players max).'}
-function leaveParty(){leaveVsRoom();vs=null;$('party').hidden=true;setStatus('menu');if(state==='vsover'||state==='menu'){state='menu';toMenu()}openOnline()}
+function leaveParty(){if(outInv){outInv=null;lobbyPresence()}leaveVsRoom();vs=null;$('party').hidden=true;setStatus('menu');if(state==='vsover'||state==='menu'){state='menu';toMenu()}openOnline()}
 function toMenu(){state='menu';stopMusic();resetPaddle();buildLevel();introT=0;showOv('Block Havoc','Drag anywhere to move. Tap to launch. Break bricks in a row without touching the paddle for combos!','','Play',true)}
 function backToLobby(){
   if(!vs||!vs.party)return;for(const [k,o] of vs.opps)if(o.left)vs.opps.delete(k);
@@ -3001,6 +3004,35 @@ $('pCopy').addEventListener('click',()=>{const c=vs&&vs.code||'';try{navigator.c
 $('fCreate').addEventListener('click',()=>{sfx.clink();friendRoom(newCode())});
 $('fJoin').addEventListener('click',()=>{const v=$('fIn').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(!/^[A-Z2-9]{5}$/.test(v)){$('fErr').textContent='Codes are 5 letters/numbers, like K7Q2M.';sfx.crack();return}$('fErr').textContent='';sfx.clink();friendRoom(v)});
 $('fIn').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();$('fJoin').click()}});
+// ===== challenge a friend from their profile (live battle invite) =====
+async function challengeFriend(id,name){
+  name=name||'Your friend';
+  if(!isFriend(id)){showToast('ach','You can only challenge your friends.');return}
+  if(!room){askAcct('battle your friends');return}
+  if(isBanned())return;
+  if(!safeName(save.name)){openName(()=>challengeFriend(id,name));return}
+  if(vs&&vs.started){showToast('ach','Finish your current battle first.');return}
+  if(vs&&vs.party){leaveVsRoom();vs=null}
+  const code=newCode();outInv={to:id,code,at:Date.now()};
+  ['prof','lb','shop'].forEach(i=>{const e=$(i);if(e)e.hidden=true});if(state==='play')pause();
+  await friendRoom(code);lobbyPresence();
+  const on=lobby.some(p=>p.by===id&&!p.sameTab);
+  showToast('mission',on?'Challenge sent to '+name+'! Waiting for them to join\u2026':name+' isn\u2019t online right now. They\u2019ll get your invite if they open Block Havoc in the next 2 minutes, or send them code '+code+'.');
+}
+function checkInv(){
+  if(!uid)return;
+  if(invShown&&!$('invBox').hidden){const still=lobby.some(p=>p.by===invShown.by&&p.presence&&p.presence.inv&&p.presence.inv.code===invShown.code);if(!still){$('invBox').hidden=true;invShown=null}}
+  if(invShown||(vs&&(vs.started||vs.party)))return;
+  for(const p of lobby){if(p.sameTab||!p.by||p.by===uid||banned.has(p.by))continue;const v=p.presence&&p.presence.inv;
+    if(!v||typeof v!=='object'||v.to!==uid||typeof v.code!=='string'||!/^[A-Z2-9]{5}$/.test(v.code))continue;
+    if(!Number.isFinite(v.at)||Math.abs(Date.now()-v.at)>600000||seenInv.has(v.code)||!isFriend(p.by))continue;
+    seenInv.add(v.code);invShown={by:p.by,code:v.code};
+    $('invTx').textContent=(shownName(p.by,peerInfo(p).name)||'A friend')+' challenges you to a live battle!';
+    if(state==='play')pause();$('invBox').hidden=false;sfx.power();return}
+}
+$('invYes').addEventListener('click',()=>{const c=invShown&&invShown.code;$('invBox').hidden=true;invShown=null;if(!c)return;sfx.clink();if(state==='play')pause();['prof','lb','shop'].forEach(i=>{const e=$(i);if(e)e.hidden=true});friendRoom(c)});
+$('invNo').addEventListener('click',()=>{$('invBox').hidden=true;invShown=null;sfx.clink()});
+setInterval(()=>{if(outInv&&Date.now()-outInv.at>=120000){outInv=null;lobbyPresence()}},10000);
 // ghost paddles of everyone you're battling
 function drawGhosts(){
   if(!vs||vs.bot||!(vs.active||state==='vscount'||state==='vswait')||!paddle)return;
@@ -3173,10 +3205,10 @@ async function openProfile(id,hint){
       '<div class="pfPad"><img alt="" src="'+spriteURL(pd)+'"><small>'+esc(item('paddle',pd).name)+'</small></div>'+
       (d?'<div class="stats pfStats">'+profStat(d.score.toLocaleString(),'Best score')+profStat(d.bl||d.level,'Best level')+profStat(d.cb,'Best combo')+profStat(d.w+'–'+d.l,'Wins – losses')+profStat(d.st+' / '+d.bs,'Streak / best')+profStat(wk?wk.toLocaleString():'–','This week')+'</div>'
         :'<p class="tip">'+(hint.w!==undefined?hint.w+'W – '+hint.l+'L · ':'')+'This player hasn’t posted stats yet.</p>')+
-      '<div class="pfFol" id="pfFol"></div><div class="fRow pfBtns"><button id="pfFr">'+({friend:'Remove friend',incoming:'Accept request',sent:'Request sent \u2713',none:'Add friend'}[frState(id)])+'</button>'+'<button class="pill" id="pfFo">'+(isFollowing(id)?'Following ✓':'+ Follow')+'</button>'+(db&&uid?'<button class="pill" id="pfRep">⚑ Report</button>':'')+'</div><button class="pill" id="pfClose">Close</button>';
+      '<div class="pfFol" id="pfFol"></div>'+(frState(id)==='friend'?'<button class="pill chalBtn" id="pfCh" style="display:block;width:100%;margin:10px 0 4px">⚔ Challenge to a battle</button>':'')+'<div class="fRow pfBtns"><button id="pfFr">'+({friend:'Remove friend',incoming:'Accept request',sent:'Request sent \u2713',none:'Add friend'}[frState(id)])+'</button>'+'<button class="pill" id="pfFo">'+(isFollowing(id)?'Following ✓':'+ Follow')+'</button>'+(db&&uid?'<button class="pill" id="pfRep">⚑ Report</button>':'')+'</div><button class="pill" id="pfClose">Close</button>';
     $('pfFr').onclick=async()=>{sfx.clink();const st=frState(id);if(st==='friend')frUnfriend(id);else if(st==='incoming')await frAccept(id,name);else if(st==='sent')await frCancel(id);else await frSend(id,name);draw(d);renderRecent()};
     if($('pfRep'))$('pfRep').onclick=()=>{$('prof').hidden=true;openReport(id,name)};$('pfClose').onclick=()=>{$('prof').hidden=true};
-    $('pfFo').onclick=async()=>{sfx.clink();await toggleFollow(id,name);draw(d)};fillFol(id)};
+    $('pfFo').onclick=async()=>{sfx.clink();await toggleFollow(id,name);draw(d)};if($('pfCh'))$('pfCh').onclick=()=>{sfx.clink();challengeFriend(id,name)};fillFol(id)};
   draw(null);
   if(db){try{const s=await db.doc('scores/'+id).get();if(s.exists&&!$('prof').hidden)draw(cleanDoc(s))}catch(e){}}
 }
