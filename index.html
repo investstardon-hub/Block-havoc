@@ -326,6 +326,13 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
 .rvTop{display:flex;align-items:center;gap:8px}.rvWho{flex:1;min-width:0;cursor:pointer}.rvWho b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rvWho small{font-size:11px;opacity:.7}
 .rvS{flex:none;color:var(--gold);font-size:15px;letter-spacing:1px}.rvT{margin:6px 0 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
 .rvActs{display:flex;gap:6px;margin-top:6px;justify-content:flex-end}.frB.danger{background:rgba(255,61,90,.25);border-color:#ff3d5a}
+.emWrap{position:absolute;right:10px;top:86px;z-index:40;display:flex;align-items:center;gap:6px;flex-direction:row-reverse}.emWrap[hidden],.emBar[hidden],.emBub[hidden]{display:none}
+.emBtn{width:44px;height:44px;border-radius:50%;border:1px solid rgba(200,170,255,.55);background:rgba(10,6,30,.78);font-size:22px;line-height:1;box-shadow:0 0 12px rgba(120,80,255,.4)}.emBtn:disabled{opacity:.45}
+.emBar{display:flex;gap:3px;background:rgba(10,6,30,.92);border:1px solid rgba(200,170,255,.45);border-radius:24px;padding:3px}
+.emBar button{width:35px;height:35px;border:0;border-radius:50%;background:rgba(255,255,255,.08);font:800 18px Rubik,sans-serif;color:#ffd24a;line-height:1}
+.emBub{position:absolute;top:90px;left:12px;z-index:40;display:flex;align-items:center;gap:6px;padding:5px 12px 5px 8px;border-radius:18px;background:rgba(10,6,30,.88);border:1px solid rgba(95,224,183,.7);color:#fff;font:700 13px Rubik,sans-serif;pointer-events:none;max-width:60%}
+.emBub.opp{left:auto;right:62px;border-color:rgba(255,138,154,.8)}.emBub b{font-size:24px;line-height:1;color:#ffd24a}.emBub.go{animation:emPop 2.6s ease forwards}
+@keyframes emPop{0%{transform:scale(.3);opacity:0}10%{transform:scale(1.18);opacity:1}18%{transform:scale(1)}82%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-10px)}}
 .rvCard{width:min(100%,360px)}.rvAsk{margin:0;font-size:14px;opacity:.9}.rvAsk[hidden]{display:none}
 .rvStarsIn{display:flex;gap:4px}.rvStarsIn button{min-height:50px;width:50px;padding:0;font-size:34px;line-height:1;background:none;box-shadow:none;color:rgba(255,255,255,.22);transition:transform .15s,color .15s}
 .rvStarsIn button.on{color:var(--gold);text-shadow:0 0 14px rgba(255,210,74,.8);transform:scale(1.08)}.rvStarsIn button:active{transform:scale(.9)}
@@ -533,6 +540,8 @@ button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
   <div class="cab">
     <div class="screen" id="screen">
       <canvas id="c"></canvas>
+      <div class="emWrap" id="emWrap" hidden><div class="emBar" id="emBar" hidden></div><button class="emBtn" id="emBtn" type="button" aria-label="Send an emote">😀</button></div>
+      <div class="emBub" id="emMe" hidden></div><div class="emBub opp" id="emOpp" hidden></div>
       <input type="file" id="photoIn" accept="image/*" hidden>
       <div class="rankUp" id="rankUp" hidden>
         <div class="rays"></div><div class="rays r2"></div>
@@ -2124,7 +2133,7 @@ function renderAcct(){const m=acMode,signed=!!fbUser,sh=(id,on)=>{$(id).hidden=!
   const T={up:['Create account','A free account lets friends find you, add you and see your rank. Your password is never shown to anyone.','Create account'],
     in:['Sign in','Welcome back! Sign in to get your friends and rank on this device.','Sign in'],
     name:['Pick a username','This is how players find you. Letters, numbers and _ only (3 to 14). Every username is one of a kind.','Save username'],
-    me:['Your account','Signed in as '+(acctName||'(no username yet)')+(fbUser&&fbUser.email?' · '+fbUser.email:'')+' · Your ID: '+(fbUser?fbUser.uid:'')+(fbUser&&OWNER_UID&&fbUser.uid===OWNER_UID?' · You are the ADMIN 👑':' · Not admin')+' · Game version 17',''],
+    me:['Your account','Signed in as '+(acctName||'(no username yet)')+(fbUser&&fbUser.email?' · '+fbUser.email:'')+' · Your ID: '+(fbUser?fbUser.uid:'')+(fbUser&&OWNER_UID&&fbUser.uid===OWNER_UID?' · You are the ADMIN 👑':' · Not admin')+' · Game version 18',''],
     del:['Delete account?','This removes your username, friends, scores and reviews from the server for good. '+(isGoogleOnly()?'Tap Delete forever, then confirm with Google.':'Type your password to confirm.'),'Delete forever']}[m];
   $('acTitle').textContent=T[0];$('acInfo').textContent=T[1];$('acGo').textContent=T[2];
   if((m==='up'||m==='name')&&!$('acName').value)$('acName').value=String(save.name||'').trim().replace(/\s+/g,'_').replace(/[^A-Za-z0-9_]/g,'').slice(0,14)}
@@ -2158,7 +2167,7 @@ async function acSubmit(){const m=acMode,err=$('acErr'),go=$('acGo');if(go.disab
   try{
     if(m==='up'){if(!await nameFree(nameKey(n)))throw{code:'taken'};await fbAuth.createUserWithEmailAndPassword(em,pw);fbUser=fbAuth.currentUser;try{await claimName(n)}catch(e){}err.textContent='Account made! Loading…';setTimeout(()=>location.reload(),300);return}
     if(m==='in'){await fbAuth.signInWithEmailAndPassword(em,pw);save.friends=[];persist();err.textContent='Signed in! Loading…';setTimeout(()=>location.reload(),300);return}
-    if(m==='name'){await claimName(n);$('acct').hidden=true;sfx.power();showToast('mission','Your username is '+n+'!');try{syncScore(0,1)}catch(e){}try{renderFriendsPanel()}catch(e){}return}
+    if(m==='name'){await claimName(n);$('acct').hidden=true;sfx.power();setTimeout(()=>{try{postPendingReview()}catch(e){}},800);showToast('mission','Your username is '+n+'!');try{syncScore(0,1)}catch(e){}try{renderFriendsPanel()}catch(e){}return}
     if(m==='del'){await deleteAccount(pw);return}
   }catch(e){err.textContent=acErrMsg(e);go.disabled=false;sfx.clink()}}
 async function googleSignIn(){const err=$('acErr'),btn=$('acGoogle');if(btn.disabled||!fbAuth)return;btn.disabled=true;err.textContent='Opening Google\u2026';sfx.clink();
@@ -2625,6 +2634,7 @@ function onMatchPeers(ch){
     const pr=o.presence||{};
     op.name=(o.by&&hiddenNames.has(o.by)?'':safeName(pr.n))||(vs.party?'Player':'Opponent');op.r=rOk(pr.r);op.w=wlInt(pr.w);op.l=wlInt(pr.l);op.stk=wlInt(pr.stk);op.pd=padOk(pr.pd);
     op.av=avOk(pr.av);op.ok=!!pr.ok;op.j=Number.isFinite(pr.j)?pr.j:0;op.go=Number.isInteger(pr.go)?pr.go:-1;
+    {const em=pr.em,ok=em&&typeof em==='object'&&Number.isInteger(em.n)&&Number.isInteger(em.i)&&em.i>=0&&em.i<EMOTES.length;if(op.emN===undefined)op.emN=ok?em.n:0;else if(ok&&em.n>op.emN){op.emN=em.n;showEmote('opp',op.name,em.i)}}
     const prd=Number.isInteger(pr.rd)?pr.rd:0;op.prd=prd;
     if(!vs.party){
       if(vs.over&&Number.isInteger(pr.rm)&&pr.rm===vs.round+1&&!vs.oppRm){vs.oppRm=true;if(vs.meRm){startRematch();return}else if(state==='vsover'){ovText.textContent=op.name+' wants a rematch!';sfx.power()}}
@@ -2732,6 +2742,7 @@ function drawChgHud(){
   const nm=chg.n.length>12?chg.n.slice(0,12)+'\u2026':chg.n;ctx.fillText(won?'\u2713 You beat '+nm+'\u2019s '+chg.s.toLocaleString()+'!':'Beat '+nm+': '+score.toLocaleString()+' / '+chg.s.toLocaleString(),W/2,38);ctx.restore();
 }
 function drawVsHud(){
+  emSync();
   if(!vs||!(vs.active||state==='vscount'||state==='vswait'))return;
   const left=Math.max(0,vs.active?vs.tEnd-performance.now():VS_TIME),s=Math.ceil(left/1000);
   ctx.save();ctx.fillStyle='rgba(5,3,16,.8)';rr(8,26,W-16,52,12);ctx.fill();ctx.strokeStyle='rgba(200,170,255,.35)';ctx.lineWidth=1;rr(8.5,26.5,W-17,51,12);ctx.stroke();
@@ -2743,6 +2754,19 @@ function drawVsHud(){
   ctx.textAlign='center';ctx.font='700 16px Rubik';ctx.fillStyle=s<=10?'#ff6b57':'#ffd24a';ctx.fillText(Math.floor(s/60)+':'+String(s%60).padStart(2,'0'),W/2,43);
   ctx.restore();
 }
+// ===== battle emotes (fixed set, no typing) =====
+const EMOTES=['\u{1F44D}','\u{1F602}','\u{1F624}','\u{1F62E}','\u{1F525}','GG'];let emN=0,emLast=0,emOnV=false;
+(()=>{const bar=$('emBar');EMOTES.forEach((e,i)=>{const b=document.createElement('button');b.type='button';b.textContent=e;b.setAttribute('aria-label','Send '+(e==='GG'?'GG':'emote'));b.addEventListener('click',()=>sendEmote(i));bar.appendChild(b)});
+  const w=$('emWrap');['pointerdown','pointerup','pointermove','touchstart','touchmove','touchend','mousedown','mouseup','click'].forEach(t=>w.addEventListener(t,e=>e.stopPropagation()));
+  $('emBtn').addEventListener('click',()=>{$('emBar').hidden=!$('emBar').hidden;sfx.clink()})})();
+function emSync(){const on=!!(vs&&(state==='vscount'||state==='vswait'||state==='vsover'||(state==='play'&&vs.active)||state==='paused'&&vs.active));
+  if(on!==emOnV){emOnV=on;$('emWrap').hidden=!on;if(!on){$('emBar').hidden=true;$('emMe').hidden=true;$('emOpp').hidden=true}}}
+function showEmote(who,name,i){const el=$(who==='me'?'emMe':'emOpp');el.textContent='';const b=document.createElement('b');b.textContent=EMOTES[i];const n=document.createElement('span');n.textContent=name;el.append(b,n);
+  el.hidden=false;el.classList.remove('go');void el.offsetWidth;el.classList.add('go');clearTimeout(el._t);el._t=setTimeout(()=>{el.hidden=true},2600);if(who!=='me')sfx.pop(2,3)}
+function sendEmote(i){if(!vs||Date.now()-emLast<1500)return;emLast=Date.now();$('emBar').hidden=true;const bt=$('emBtn');bt.disabled=true;setTimeout(()=>{bt.disabled=false},1500);
+  showEmote('me','You',i);sfx.clink();
+  if(vs.bot){if(Math.random()<.65){const r=EMOTES[i]==='GG'?5:Math.floor(Math.random()*EMOTES.length),nm=(vs.opp&&vs.opp.name)||'Bot';setTimeout(()=>{if(vs)showEmote('opp',nm,r)},800+Math.random()*900)}return}
+  if(vsRoom)vsRoom.presence({em:{i,n:++emN}}).catch(()=>{})}
 $('onFind').addEventListener('click',()=>{sfx.clink();startSearch()});
 $('onCancel').addEventListener('click',()=>{sfx.clink();cancelSearch()});
 $('onBot').addEventListener('click',()=>{sfx.clink();if(!safeName(save.name)){openName(startBot);return}if(status==='searching')cancelSearch();startBot()});
@@ -3414,7 +3438,7 @@ function rvStats(){const L=rvVisible(),n=L.length,c=[0,0,0,0,0];L.forEach(x=>c[x
 function starStr(v){let o='';for(let i=1;i<=5;i++)o+=v>=i-.25?'★':'☆';return o}
 function rvMenuLabel(){const b=$('ovReviews');if(!b)return;const st=rvStats();b.textContent=st.n?'Reviews ★'+st.avg.toFixed(1):'Reviews'}
 (async()=>{try{await backendReady}catch(e){}for(let i=0;i<40&&!db;i++)await new Promise(r=>setTimeout(r,100));if(!db){rvState='off';return}
-  db.collection('reviews').orderBy('at','desc').limit(300).onSnapshot(s=>{rvDocs=s.docs.map(rvClean).filter(Boolean);rvState='ok';rvMenuLabel();renderReviews()},()=>{rvState='err';renderReviews()})})();
+  db.collection('reviews').orderBy('at','desc').limit(300).onSnapshot(s=>{rvDocs=s.docs.map(rvClean).filter(Boolean);rvState='ok';setTimeout(postPendingReview,500);rvMenuLabel();renderReviews()},()=>{rvState='err';renderReviews()})})();
 function renderReviews(){const box=$('reviewsP');if(!box||box.hidden)return;
   const st=rvStats(),sum=$('rvSum');
   sum.innerHTML='';const left=el('div','rvAvg');left.append(el('b','',st.n?st.avg.toFixed(1):'–'),el('span','rvStars',starStr(st.avg)),el('small','',st.n+' review'+(st.n===1?'':'s')));
@@ -3446,11 +3470,18 @@ function openWrite(){if(!db||!uid){askAcct('write a review');return}if(noWrite||
   if((save.stats.games||0)<3){showToast('ach','Play '+(3-(save.stats.games||0))+' more game'+(3-(save.stats.games||0)===1?'':'s')+' first, then share your review!');return}
   rvClosePrompt(false);const mine=rvMine();rvStars=mine?mine.s:0;$('rvText').value=mine?mine.t:'';$('rvErr').textContent='';$('rvDel').hidden=!mine;$('rvTitle').textContent=mine?'Edit your review':'Review Block Havoc';
   $('rvCount').textContent=$('rvText').value.length+'/240';paintStars();$('rvBox').hidden=false;sfx.clink()}
+function rvDone(){try{return localStorage.getItem('brickpop-rvdone')==='1'}catch(e){return false}}
+function rvMarkDone(){try{localStorage.setItem('brickpop-rvdone','1')}catch(e){}}
+function rvPending(){try{const v=JSON.parse(localStorage.getItem('brickpop-rvpend'));return v&&v.s>=1&&v.s<=5?v:null}catch(e){return null}}
+async function postPendingReview(){const v=rvPending();if(!v||!db||!uid||!safeName(save.name)||noWrite||isBanned()||rvState!=='ok')return;
+  try{localStorage.removeItem('brickpop-rvpend')}catch(e){}if(rvMine())return;if(textProblem(v.t||''))v.t='';
+  try{await db.doc('reviews/'+uid).set({s:v.s,t:v.t||'',n:safeName(save.name)||'',r:rankIdx(save.rp),at:Date.now(),ed:false,g:save.stats.games||0});rvLastWrite=Date.now();rvMarkDone();showToast('mission','Your '+v.s+'-star rating was posted. Thanks!')}catch(e){}}
 async function submitReview(){const t=$('rvText').value.trim(),err=$('rvErr');
   if(!rvStars){err.textContent='Tap the stars to pick a rating.';return}const p=textProblem(t);if(p){err.textContent=p;$('rvCard').classList.remove('nope');void $('rvCard').offsetWidth;$('rvCard').classList.add('nope');sfx.crack();return}
+  if(!uid){try{localStorage.setItem('brickpop-rvpend',JSON.stringify({s:rvStars,t}))}catch(e){}$('rvBox').hidden=true;rvClosePrompt(false);askAcct('post your rating (it saves automatically)');return}
   if(Date.now()-rvLastWrite<20000){err.textContent='Please wait a few seconds before posting again.';return}
   const btn=$('rvSend');btn.disabled=true;err.textContent='';
-  try{const mine=rvMine();await db.doc('reviews/'+uid).set({s:rvStars,t,n:safeName(save.name)||'',r:rankIdx(save.rp),at:Date.now(),ed:!!mine,g:save.stats.games||0});rvLastWrite=Date.now();
+  try{const mine=rvMine();await db.doc('reviews/'+uid).set({s:rvStars,t,n:safeName(save.name)||'',r:rankIdx(save.rp),at:Date.now(),ed:!!mine,g:save.stats.games||0});rvLastWrite=Date.now();rvMarkDone();
     $('rvBox').hidden=true;rvClosePrompt(false);showToast('mission',mine?'Your review was updated. Thanks!':'Thanks for reviewing Block Havoc!');sfx.power()}
   catch(e){err.textContent='Couldn’t post your review right now.'}btn.disabled=false}
 $('ovReviews').addEventListener('click',openReviews);
@@ -3465,13 +3496,13 @@ $('rvCancel').addEventListener('click',()=>{$('rvBox').hidden=true;rvClosePrompt
 $('rvDel').addEventListener('click',async()=>{try{await db.doc('reviews/'+uid).delete();$('rvBox').hidden=true;showToast('mission','Your review was deleted.')}catch(e){$('rvErr').textContent='Couldn’t delete it right now.'}});
 // ask for a rating after 1 hour of play (at a natural break, never mid-game)
 let rvPromptOn=false;
-function rvNextAsk(){try{return +localStorage.getItem('brickpop-rvnext')||3600}catch(e){return 3600}}
+function rvNextAsk(){try{const v=localStorage.getItem('brickpop-rvnext');return v===null?0:+v||0}catch(e){return 0}}
 function maybeRatePrompt(){
-  if(rvPromptOn||!db||!uid||noWrite||isBanned()||rvState!=='ok'||rvMine()||tut||afk||vs)return;
-  if((save.stats.playS||0)<rvNextAsk())return;
+  if(rvPromptOn||!db||(uid&&noWrite)||isBanned()||rvState!=='ok'||tut||afk||vs||rvDone())return;if(uid?rvMine():!(FB_ON&&acctState==='out'))return;
+  if((save.stats.games||0)<1||(save.stats.playS||0)<rvNextAsk()||rvPending())return;
   if(!$('rankUp').hidden||!$('chestOpen').hidden||!$('chalBox').hidden)return void setTimeout(maybeRatePrompt,2500);
   rvPromptOn=true;rvStars=0;$('rvText').value='';$('rvErr').textContent='';$('rvDel').hidden=true;
-  $('rvTitle').textContent='Enjoying Block Havoc?';$('rvAsk').hidden=false;$('rvAsk').textContent='You’ve played for over '+Math.floor((save.stats.playS||0)/3600)+' hour'+((save.stats.playS||0)>=7200?'s':'')+'! Rate the game and tell us why you picked that rating.';
+  $('rvTitle').textContent='Enjoying Block Havoc?';$('rvAsk').hidden=false;$('rvAsk').textContent=(save.stats.games||0)<=1?'Thanks for playing! Tap the stars to rate the game, and say why in a few words.':'Rate the game and tell us why you picked that rating.';
   $('rvCancel').textContent='Maybe later';$('rvCount').textContent='0/240';paintStars();$('rvBox').hidden=false;sfx.power()}
 function rvClosePrompt(later){if(rvPromptOn&&later){try{localStorage.setItem('brickpop-rvnext',String(Math.floor((save.stats.playS||0)+3600)))}catch(e){}}
   rvPromptOn=false;$('rvAsk').hidden=true;$('rvCancel').textContent='Cancel'}
