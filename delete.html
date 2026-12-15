@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delete your Block Havoc account</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#2a1260,#07051a 70%);color:#eee8ff;font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:640px;margin:0 auto;padding:28px 18px 50px}
+h1{margin:0 0 4px;font-size:28px;color:#fff}
+.sub{margin:0 0 22px;color:#bfb2f0}
+.card{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:18px;padding:18px 18px 14px;margin:0 0 16px}
+h2{margin:0 0 8px;font-size:19px;color:#ffd24a}
+ol,ul{margin:6px 0 8px;padding-left:22px}li{margin:4px 0}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font:inherit}
+textarea{min-height:80px;resize:vertical}
+button{margin-top:14px;width:100%;padding:14px;border:0;border-radius:14px;font:700 17px system-ui,sans-serif;color:#fff;background:linear-gradient(#ff5a6e,#c8102a);cursor:pointer}
+button:disabled{opacity:.6}
+.msg{margin-top:12px;font-weight:700}.ok{color:#7dff9a}.err{color:#ff8a8a}
+small{color:#a99ad8}
+a{color:#9ad7ff}
+</style>
+</head>
+<body>
+<main>
+  <h1>Delete your Block Havoc account</h1>
+  <p class="sub">For the Block Havoc game on Google Play. You can delete your account and data at any time.</p>
+
+  <div class="card">
+    <h2>Option 1: Delete it in the game (fastest)</h2>
+    <ol>
+      <li>Open Block Havoc.</li>
+      <li>On the main menu, tap your <b>account</b> button.</li>
+      <li>Tap <b>Delete my account</b>.</li>
+      <li>Confirm with your password or with Google.</li>
+    </ol>
+    <small>Your account is deleted right away.</small>
+  </div>
+
+  <div class="card">
+    <h2>Option 2: Ask us to delete it</h2>
+    <p>Use this if you don't have the game anymore. Type your Block Havoc username and we'll delete your account within 30 days.</p>
+    <form id="f">
+      <label for="u">Your Block Havoc username</label>
+      <input id="u" maxlength="20" required autocomplete="off">
+      <label for="n">Anything else we should know? (optional)</label>
+      <textarea id="n" maxlength="300"></textarea>
+      <button id="go" type="submit">Send delete request</button>
+      <div class="msg" id="m" role="status"></div>
+    </form>
+  </div>
+
+  <div class="card">
+    <h2>What gets deleted</h2>
+    <ul>
+      <li>Your username and sign-in account</li>
+      <li>Your scores and leaderboard spots</li>
+      <li>Your friends list and friend requests</li>
+      <li>Your reviews, challenges and reports</li>
+      <li>Your team membership</li>
+    </ul>
+    <h2>What we keep</h2>
+    <p>Nothing on our servers. Progress saved only on your own phone stays there until you uninstall the game or clear its data.</p>
+  </div>
+
+  <p><a href="./index.html">Back to Block Havoc</a></p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const cfg={apiKey:"AIzaSyAdF8eiKEr4AihA4hY9j11BzMLg2dm1LDo",authDomain:"block-havoc-4486c.firebaseapp.com",projectId:"block-havoc-4486c",storageBucket:"block-havoc-4486c.firebasestorage.app",messagingSenderId:"903252412850",appId:"1:903252412850:web:b1554f18583bcb69fd7cab"};
+const m=document.getElementById('m'),go=document.getElementById('go');
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();
+  const name=document.getElementById('u').value.trim(),note=document.getElementById('n').value.trim();
+  if(!name){m.className='msg err';m.textContent='Please type your username.';return}
+  go.disabled=true;m.className='msg';m.textContent='Sending...';
+  try{if(!firebase.apps.length)firebase.initializeApp(cfg);
+    await firebase.firestore().collection('delreq').add({name:name.slice(0,20),note:note.slice(0,300),at:firebase.firestore.FieldValue.serverTimestamp()});
+    m.className='msg ok';m.textContent='Got it! Your account will be deleted within 30 days.';document.getElementById('f').reset()}
+  catch(err){m.className='msg err';m.textContent='Could not send right now. Please try again later.';go.disabled=false}});
+</script>
+</body>
+</html>
